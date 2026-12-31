@@ -1,4 +1,4 @@
-# Kirana Smart — Day 1 + Day 2 + Day 3 (v0.3.0)
+# Kirana Smart — (v0.3.0)
 
 A cumulative FastAPI application for one kirana shop. Local development uses SQLite; a production deployment path uses PostgreSQL, private Azure Blob Storage, and App Service Authentication. Day 3 adds a batch inventory engine, price history, stock and financial APIs, and Alembic upgrades. Existing catalogue pages, product photos, English/Hindi, suppliers, categories, archive/restore and search remain unchanged. New stock workflows are **API-first** (Swagger/Postman); shopkeeper stock screens are scheduled for Day 4.
 
