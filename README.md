@@ -59,8 +59,8 @@ Expected balance 15 if no opening stock; revenue ₹140, cost of goods sold ₹1
 - Prices are integer paise per piece or per kg/litre for g/ml products; quantities are integer piece/g/ml. Totals round half-up per movement (not a tax invoice).
 - First receipt sets the product default sale price; later receipts preserve the existing default. For legacy batches without a default, sale uses their recorded selling price. Price changes are prospective and cannot exceed the MRP of any positive batch; if needed lower the price before receipt or positive adjustment. Batch receipt prices stay unchanged.
 - Receipt cost and sales values are captured in movement history. Summary includes only Day 3 tracked transactions, separates purchases from sales and non-sale removals, and groups quantities by unit rather than adding grams to pieces.
-- The summary is gross profit, not net income or GST accounting. It is all-time; date reports, grouped multi-line purchase bills, OCR extraction, invoice tax/discount reconciliation, manual bill UI and authentication are planned later. Current manual entry is via single-line Stock In API.
-- SQLite serializes stock writes with BEGIN IMMEDIATE. Database constraint errors produce 409; busy inventory writes produce 503, and can be retried with the same key. Existing catalogue stock guards also lock before reading state.
+- The summary is gross profit, not net income or GST accounting. It is all-time; date reports, grouped multi-line purchase bills, OCR extraction, invoice tax/discount reconciliation, manual bill UI and application-level roles are planned later. Current manual entry is via single-line Stock In API.
+- SQLite serializes stock writes with BEGIN IMMEDIATE; PostgreSQL serializes them with product-row locks. Database constraint errors produce 409; busy SQLite inventory writes produce 503, and can be retried with the same key.
 - Same idempotency key and normalized payload returns original response; differing payload or operation with same key returns 409.
 - Do not directly edit stock or ledger rows using SQLite tools.
 
