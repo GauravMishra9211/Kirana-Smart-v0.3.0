@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Kirana Smart — Day 1–3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "product_id",
+      "value": "1"
+    },
+    {
+      "key": "batch_id",
+      "value": "1"
+    },
+    {
+      "key": "receipt_key",
+      "value": "day3-receipt-001"
+    },
+    {
+      "key": "sale_key",
+      "value": "day3-sale-001"
+    },
+    {
+      "key": "adjust_key",
+      "value": "day3-adjust-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health",
+        "header": []
+      }
+    },
+    {
+      "name": "Create product (captures ID)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/products",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"SALT-1KG\",\n  \"name_en\": \"Tata Salt\",\n  \"name_hi\": \"टाटा नमक\",\n  \"category\": \"Grocery\",\n  \"pack_size\": \"1 kg\",\n  \"unit\": \"piece\",\n  \"minimum_stock\": 5,\n  \"target_stock\": 20\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"product_id\", String(pm.response.json().id)); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/products",
+        "header": []
+      }
+    },
+    {
+      "name": "Search",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/products?q=salt",
+        "header": []
+      }
+    },
+    {
+      "name": "Read",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/products/{{product_id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Edit thresholds",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/products/{{product_id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"minimum_stock\": 8,\n  \"target_stock\": 30\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Upload photo (choose local file)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/products/{{product_id}}/photo",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Remove photo",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/products/{{product_id}}/photo",
+        "header": []
+      }
+    },
+    {
+      "name": "Archive",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/products/{{product_id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Restore",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/products/{{product_id}}/restore",
+        "header": []
+      }
+    },
+    {
+      "name": "List categories",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/categories",
+        "header": []
+      }
+    },
+    {
+      "name": "Create category",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/categories",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name_en\": \"Snacks\",\n  \"name_hi\": \"नाश्ता\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List suppliers",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/suppliers",
+        "header": []
+      }
+    },
+    {
+      "name": "Create supplier",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/suppliers",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Local distributor\",\n  \"phone\": \"\",\n  \"notes\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Day 3 — Stock, prices and reporting",
+      "description": "Set product_id to an existing active product. Set new keys for independent operations; keep the same keys to replay exact payloads. Run stock in first, then stock out. Use piece-based practice product for sample amounts.",
+      "item": [
+        {
+          "name": "Stock In",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/stock/in",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{product_id}},\n  \"idempotency_key\": \"{{receipt_key}}\",\n  \"batch_number\": \"DEMO-001\",\n  \"quantity\": 20,\n  \"cost_paise\": 2300,\n  \"sell_paise\": 2800,\n  \"mrp_paise\": 3000,\n  \"reason\": \"purchase\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Received\",()=>pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"batch_id\",pm.response.json().movements[0].batch_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock Out — sale",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/stock/out",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{product_id}},\n  \"idempotency_key\": \"{{sale_key}}\",\n  \"quantity\": 5,\n  \"reason\": \"sale\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Adjustment",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/stock/adjust",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{product_id}},\n  \"batch_id\": {{batch_id}},\n  \"idempotency_key\": \"{{adjust_key}}\",\n  \"delta\": -1,\n  \"reason\": \"Practice physical count\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Stock history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/stock/history?product_id={{product_id}}",
+            "header": []
+          }
+        },
+        {
+          "name": "Inventory",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/inventory",
+            "header": []
+          }
+        },
+        {
+          "name": "Low stock",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/inventory/low-stock",
+            "header": []
+          }
+        },
+        {
+          "name": "Out of stock",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/inventory/out-of-stock",
+            "header": []
+          }
+        },
+        {
+          "name": "Batches",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/{{product_id}}/batches",
+            "header": []
+          }
+        },
+        {
+          "name": "Set selling price",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/api/products/{{product_id}}/price",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sell_paise\": 2900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Price history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/products/{{product_id}}/price-history",
+            "header": []
+          }
+        },
+        {
+          "name": "Financial summary",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/stock/summary",
+            "header": []
+          }
+        }
+      ]
+    }
+  ]
+}

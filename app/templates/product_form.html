@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="/">← {{ t.back }}</a>
+<h1>{{ t.edit_product if product else t.add_product }}</h1>
+<form id="product-form" class="panel form-panel" data-id="{{ product.id if product else '' }}">
+  <div class="form-grid">
+    <label>{{ t.sku }}<input name="sku" required maxlength="64" value="{{ product.sku if product else '' }}"></label>
+    <label>{{ t.pack_size }}<input name="pack_size" required maxlength="50" value="{{ product.pack_size if product else '' }}"></label>
+    <label>{{ t.name_en }}<input name="name_en" required maxlength="150" value="{{ product.name_en if product else '' }}"></label>
+    <label>{{ t.name_hi }}<input name="name_hi" maxlength="150" value="{{ product.name_hi if product else '' }}"></label>
+    <label>{{ t.category }}<input name="category" list="category-list" required maxlength="80" placeholder="{{ t.new_category_hint }}" value="{{ product.category if product else '' }}">
+      <datalist id="category-list">{% for c in categories %}<option value="{{ c.name_en }}">{{ c.name_hi }}</option>{% endfor %}</datalist>
+    </label>
+    <label>{{ t.supplier }}<select name="supplier_id"><option value="">{{ t.none }}</option>{% for s in suppliers %}<option value="{{ s.id }}" {% if product and product.supplier_id == s.id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}</select></label>
+    <label class="wide">{{ t.unit }}<select name="unit">{% for u in ['piece','g','ml'] %}<option value="{{ u }}" {% if product and product.unit == u %}selected{% endif %}>{{ t[u] }}</option>{% endfor %}</select></label>
+    <label>{{ t.minimum_stock }}<input name="minimum_stock" type="number" min="0" max="1000000000" step="1" required value="{{ product.minimum_stock if product else 0 }}"></label>
+    <label>{{ t.target_stock }}<input name="target_stock" type="number" min="0" max="1000000000" step="1" required value="{{ product.target_stock if product else 0 }}"></label>
+  </div>
+  <p class="muted">{{ t.quantity_hint }}</p>
+  {% if not product %}
+  <label class="photo-label">{{ t.photo }}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>{{ t.photo_hint }}</small></label>
+  {% endif %}
+  <div class="form-actions"><button class="button primary" type="submit">{{ t.save }}</button><a class="button" href="/">{{ t.cancel }}</a></div>
+</form>
+{% if product %}
+<section class="panel photo-section">
+  <h2>{{ t.photo }}</h2>
+  {% if product.photo_path %}<img class="photo-preview" src="{{ product.photo_path }}" alt="{{ t.photo }}"><button class="button" data-action="remove-photo" data-id="{{ product.id }}" type="button">{{ t.remove_photo }}</button>{% endif %}
+  <form id="photo-form" data-id="{{ product.id }}">
+    <label>{{ t.choose_photo }}<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><small>{{ t.photo_hint }}</small></label>
+    <button class="button primary">{{ t.upload }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

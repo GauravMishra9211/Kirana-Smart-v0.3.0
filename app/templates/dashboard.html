@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading"><h1>{{ t.catalogue }}</h1><a class="button primary" href="/products/new">+ {{ t.add_product }}</a></div>
+<div class="stats">
+  <a class="stat" href="/?status=active"><span>{{ t.active_products }}</span><strong>{{ active_count }}</strong></a>
+  <a class="stat" href="/?status=archived"><span>{{ t.archived_products }}</span><strong>{{ archived_count }}</strong></a>
+</div>
+<form method="get" class="filters panel">
+  <label class="search"><span class="sr-only">{{ t.search }}</span><input name="q" value="{{ q }}" placeholder="{{ t.search }}" type="search"></label>
+  <label><span class="sr-only">{{ t.category }}</span><select name="category"><option value="">{{ t.all_categories }}</option>
+    {% for label in labels %}<option value="{{ label }}" {% if label == category %}selected{% endif %}>{{ (category_names.get(label) or label) if lang == 'hi' else label }}</option>{% endfor %}
+  </select></label>
+  <label><span class="sr-only">{{ t.status }}</span><select name="status">
+    {% for value in ['active','archived','all'] %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ t[value] }}</option>{% endfor %}
+  </select></label>
+  <button class="button primary">{{ t.filter }}</button><a class="button" href="/">{{ t.clear }}</a>
+</form>
+<div class="catalogue">
+{% for p in products %}
+  <article class="product panel">
+    <a href="/products/{{ p.id }}/edit" class="image-box">
+      {% if p.photo_path %}<img src="{{ p.photo_path }}" alt="{{ (p.name_hi or p.name_en) if lang == 'hi' else p.name_en }}" loading="lazy">
+      {% else %}<span class="placeholder" aria-label="{{ t.photo_missing }}">▧</span>{% endif %}
+    </a>
+    <div class="product-text">
+      <a class="product-name" href="/products/{{ p.id }}/edit">{{ (p.name_hi or p.name_en) if lang == 'hi' else p.name_en }}</a>
+      <p class="muted">{{ p.pack_size }} · {{ p.sku }}</p>
+      <p>{{ (category_names.get(p.category) or p.category) if lang == 'hi' else p.category }}{% if p.supplier_id %} · {{ suppliers.get(p.supplier_id, '') }}{% endif %}</p>
+      <p class="thresholds">{{ t.min }} {{ p.minimum_stock }} · {{ t.target }} {{ p.target_stock }} · {{ t[p.unit] }}</p>
+      {% if not p.active %}<span class="badge">{{ t.archived }}</span>{% endif %}
+    </div>
+    <div class="product-actions">
+      <a class="button" href="/products/{{ p.id }}/edit">{{ t.edit }}</a>
+      {% if p.active %}<button class="button subtle" type="button" data-action="archive" data-id="{{ p.id }}">{{ t.archive }}</button>
+      {% else %}<button class="button" type="button" data-action="restore" data-id="{{ p.id }}">{{ t.restore }}</button>{% endif %}
+    </div>
+  </article>
+{% else %}
+  <div class="panel empty"><p>{{ t.no_products }}</p><a class="button primary" href="/products/new">{{ t.add_product }}</a></div>
+{% endfor %}
+</div>
+{% endblock %}

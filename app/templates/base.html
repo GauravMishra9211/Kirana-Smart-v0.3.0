@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ shop_name }}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body data-messages="{{ t | tojson | forceescape }}" data-lang="{{ lang }}">
+<header class="topbar">
+  <div class="nav-shell">
+    <a class="brand" href="/"><span class="brand-mark">K</span>{{ t.shop_hi if lang == 'hi' and shop_name == 'Kirana Smart' else shop_name }}</a>
+    <div class="nav-actions">
+      <button type="button" class="language {{ 'selected' if lang == 'en' }}" data-language="en">English</button>
+      <button type="button" class="language {{ 'selected' if lang == 'hi' }}" data-language="hi">हिंदी</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Navigation">
+  <a href="/" class="{{ 'current' if request.url.path == '/' or request.url.path.startswith('/products') }}">{{ t.home }}</a>
+  <a href="/manage" class="{{ 'current' if request.url.path == '/manage' }}">{{ t.manage }}</a>
+</nav>
+<main class="shell">
+  <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+  {% block content %}{% endblock %}
+</main>
+<footer class="shell"><a href="/docs">{{ t.view_api }}</a> <span>· Day 1 + 2</span></footer>
+</body>
+</html>

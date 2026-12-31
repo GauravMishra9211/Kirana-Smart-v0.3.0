@@ -1,0 +1,10 @@
+{
+  "sku": "SALT-1KG",
+  "name_en": "Tata Salt",
+  "name_hi": "टाटा नमक",
+  "category": "Grocery",
+  "pack_size": "1 kg",
+  "unit": "piece",
+  "minimum_stock": 5,
+  "target_stock": 20
+}
